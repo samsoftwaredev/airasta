@@ -42,8 +42,13 @@ app.use((req, res, next) => {
 
 app.get("/api/remaining", async (req, res) => {
   const uid = req.cookies.airasta_uid;
-  const used = await countToday(uid);
-  return res.json({ remaining: Math.max(0, UPLOADS_PER_DAY - used) });
+  try {
+    const used = await countToday(uid);
+    return res.json({ remaining: Math.max(0, UPLOADS_PER_DAY - used) });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Server error" });
+  }
 });
 
 /**
